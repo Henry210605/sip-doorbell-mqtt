@@ -1,0 +1,46 @@
+services:
+  sip-doorbell:
+    build: .
+    image: sip-doorbell-mqtt:latest
+    container_name: sip-doorbell
+    restart: unless-stopped
+    # Host networking is required: SIP/RTP must see the host's real IP address.
+    network_mode: host
+    environment:
+      # --- PBX / SIP (required) ---
+      SIP_SERVER: ${SIP_SERVER:?set SIP_SERVER in .env}
+      SIP_USER: ${SIP_USER:?set SIP_USER in .env}
+      SIP_PASSWORD: ${SIP_PASSWORD:?set SIP_PASSWORD in .env}
+      # --- PBX / SIP (optional) ---
+      SIP_PORT: ${SIP_PORT:-5060}
+      SIP_DOMAIN: ${SIP_DOMAIN:-}
+      SIP_LOCAL_IP: ${SIP_LOCAL_IP:-}
+      SIP_LOCAL_PORT: ${SIP_LOCAL_PORT:-5062}
+      SIP_REGISTER_EXPIRES: ${SIP_REGISTER_EXPIRES:-300}
+      RTP_PORT: ${RTP_PORT:-40000}
+      # --- Door (DOOR_NUMBER required) ---
+      DOOR_NUMBER: ${DOOR_NUMBER:?set DOOR_NUMBER in .env}
+      DOOR_OPEN_CODE: ${DOOR_OPEN_CODE:-#0}
+      DOOR_CALLER_IDS: ${DOOR_CALLER_IDS:-}
+      ANSWER_TIMEOUT: ${ANSWER_TIMEOUT:-20}
+      DTMF_MODE: ${DTMF_MODE:-auto}
+      DTMF_DELAY: ${DTMF_DELAY:-1.0}
+      DTMF_TONE_MS: ${DTMF_TONE_MS:-160}
+      DTMF_GAP_MS: ${DTMF_GAP_MS:-100}
+      HANGUP_DELAY: ${HANGUP_DELAY:-2.0}
+      OPEN_WHILE_RINGING: ${OPEN_WHILE_RINGING:-answer}
+      RING_COOLDOWN: ${RING_COOLDOWN:-10}
+      RING_MAX_DURATION: ${RING_MAX_DURATION:-120}
+      # --- MQTT (MQTT_HOST required) ---
+      MQTT_HOST: ${MQTT_HOST:?set MQTT_HOST in .env}
+      MQTT_PORT: ${MQTT_PORT:-1883}
+      MQTT_USER: ${MQTT_USER:-}
+      MQTT_PASSWORD: ${MQTT_PASSWORD:-}
+      MQTT_TLS: ${MQTT_TLS:-false}
+      MQTT_CLIENT_ID: ${MQTT_CLIENT_ID:-sip-doorbell}
+      MQTT_TOPIC_PREFIX: ${MQTT_TOPIC_PREFIX:-sip-doorbell}
+      HA_DISCOVERY: ${HA_DISCOVERY:-true}
+      HA_DISCOVERY_PREFIX: ${HA_DISCOVERY_PREFIX:-homeassistant}
+      DEVICE_NAME: ${DEVICE_NAME:-Doorbell}
+      DEVICE_ID: ${DEVICE_ID:-sip_doorbell}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}

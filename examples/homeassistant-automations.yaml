@@ -1,0 +1,35 @@
+# Example Home Assistant automations for sip-doorbell-mqtt.
+# Entity IDs depend on DEVICE_NAME (default "Doorbell"); check them under
+# Settings > Devices & services > MQTT > Doorbell and adjust below.
+# Replace notify.mobile_app_my_phone with your own mobile app notifier.
+
+- alias: "Doorbell: push notification"
+  mode: single
+  triggers:
+    - trigger: state
+      entity_id: event.doorbell_doorbell
+  conditions:
+    - condition: template
+      value_template: "{{ trigger.to_state.attributes.event_type == 'ring' }}"
+  actions:
+    - action: notify.mobile_app_my_phone
+      data:
+        title: "Doorbell"
+        message: "Someone is at the door."
+        data:
+          tag: doorbell
+          actions:
+            - action: DOORBELL_OPEN
+              title: "Open door"
+              authenticationRequired: true
+
+- alias: "Doorbell: open from notification"
+  triggers:
+    - trigger: event
+      event_type: mobile_app_notification_action
+      event_data:
+        action: DOORBELL_OPEN
+  actions:
+    - action: button.press
+      target:
+        entity_id: button.doorbell_open_door
